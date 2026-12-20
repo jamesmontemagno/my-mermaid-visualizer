@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { firstMeaningfulLine } from "../utils/storage.js";
 
 export default function EditorPanel({
@@ -14,14 +15,20 @@ export default function EditorPanel({
   onSelectPreset,
   onResetDemo,
   onCopySource,
+  onImportSource,
+  onDownloadSource,
 }) {
+  const fileInputRef = useRef(null);
+
   return (
-    <section className="panel editor-panel">
+    <section className="panel editor-panel" id="editor">
       <div className="panel-header">
         <div>
+          <p className="panel-kicker">01 / CREATE</p>
           <h2>Diagram source</h2>
-          <p>Edit Mermaid text and watch the preview update automatically.</p>
+          <p>Write your ideas in Mermaid. See them come to life.</p>
         </div>
+        <span className="language-badge">MERMAID</span>
       </div>
 
       <div className="management-bar">
@@ -99,8 +106,18 @@ export default function EditorPanel({
           : "History is empty until you render or save a diagram."}
       </p>
 
-      <label className="field">
-        <span>Mermaid code</span>
+      <div className="quick-start">
+        <span>Start with</span>
+        {presets.slice(0, 4).map((preset) => (
+          <button key={preset.id} type="button" onClick={() => onSelectPreset(preset)}>
+            {preset.title}
+          </button>
+        ))}
+        <a href="#preview">Jump to preview ↓</a>
+      </div>
+
+      <label className="field editor-field">
+        <span className="editor-label"><span>Source code</span><span>{source.trim() ? source.trimEnd().split("\n").length : 0} lines</span></span>
         <textarea
           spellCheck={false}
           aria-label="Mermaid diagram source"
@@ -135,6 +152,7 @@ export default function EditorPanel({
           className="button secondary compact-button icon-button"
           type="button"
           title="Reset to default demo"
+          aria-label="Reset to default demo"
           onClick={onResetDemo}
         >
           ↺
@@ -144,10 +162,31 @@ export default function EditorPanel({
           className="button secondary compact-button icon-button"
           type="button"
           title="Copy source to clipboard"
+          aria-label="Copy source to clipboard"
           onClick={onCopySource}
         >
           📋
         </button>
+      </div>
+      <div className="source-actions">
+        <button className="text-button" type="button" onClick={() => fileInputRef.current?.click()}>
+          ↑ Open .mmd
+        </button>
+        <button className="text-button" type="button" onClick={onDownloadSource}>
+          ↓ Download .mmd
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".mmd,.mermaid,.txt,text/plain"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) onImportSource(file);
+            event.target.value = "";
+          }}
+        />
+        <span>Changes saved locally</span>
       </div>
     </section>
   );

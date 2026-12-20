@@ -2,11 +2,12 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import mermaid from "mermaid";
 import { defaultSource, presets } from "./data/presets.js";
 import { themePresets, defaultSettings } from "./data/themes.js";
-import { buildThemeVariables } from "./utils/color.js";
+import { buildThemeVariables, diagramBackground, textColorFor } from "./utils/color.js";
 import {
   exportSvg,
   exportRaster,
   exportLibraryJson,
+  exportSource,
 } from "./utils/svg.js";
 import {
   loadState,
@@ -15,6 +16,7 @@ import {
   firstMeaningfulLine,
   normalizeSource,
   normalizeSavedDiagrams,
+  mergeSettings,
 } from "./utils/storage.js";
 import Header from "./components/Header.jsx";
 import EditorPanel from "./components/EditorPanel.jsx";
@@ -41,6 +43,7 @@ export default function App() {
   );
   const [settings, setSettings] = useState(() => getInitialState().settings);
   const uiTheme = settings.uiTheme || "dark";
+  const background = diagramBackground(settings);
   const [diagramName, setDiagramName] = useState("");
   const [statusMsg, setStatusMsg] = useState("Ready");
   const [statusKind, setStatusKind] = useState("idle");
@@ -88,9 +91,9 @@ export default function App() {
   useEffect(() => {
     document.documentElement.style.setProperty(
       "--diagram-bg",
-      settings.backgroundColor,
+      background,
     );
-  }, [settings.backgroundColor]);
+  }, [background]);
 
   // Apply UI theme to DOM
   useEffect(() => {
@@ -116,6 +119,7 @@ export default function App() {
         flowchart: { htmlLabels: false },
         theme: settings.theme,
         themeVariables: buildThemeVariables(settings),
+        themeCSS: `.node .label text { fill: ${textColorFor(settings.primaryColor)}; }`,
       });
 
       try {
@@ -229,7 +233,7 @@ export default function App() {
   const handleLoadDiagram = useCallback(
     (diagram) => {
       if (diagram.settings && typeof diagram.settings === "object") {
-        setSettings((prev) => ({ ...prev, ...diagram.settings }));
+        setSettings((prev) => mergeSettings(prev, diagram.settings));
       }
       setDiagramName(diagram.name);
       setSourceState(normalizeSource(diagram.source));
@@ -260,38 +264,60 @@ export default function App() {
     }
   }, [source, showToast, setStatus]);
 
-  const handleExportSvg = useCallback(async () => {
+  const handleImportSource = useCallback(async (file) => {
     try {
-      await exportSvg(previewRef.current);
+      if (file.size > 1024 * 1024) throw new Error("Source files must be 1 MB or smaller.");
+      const text = await file.text();
+      if (!text.trim()) throw new Error("The selected source file is empty.");
+      if (!window.confirm("Replace the current diagram source with this file?")) return;
+      handleSetSource(text, true);
+      setDiagramName("");
+      setStatus("Opened Mermaid source.", "success");
+      showToast("Opened Mermaid source.", "success");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setStatus(message, "error");
+      showToast(message, "error");
+    }
+  }, [handleSetSource, setStatus, showToast]);
+
+  const handleDownloadSource = useCallback(() => {
+    exportSource(source);
+    showToast("Mermaid source downloaded.", "success");
+  }, [source, showToast]);
+
+  const handleExportSvg = useCallback(async (transparent = false) => {
+    try {
+      await exportSvg(previewRef.current, transparent ? null : background);
       showToast("SVG exported successfully.", "success");
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
       setStatus(msg, "error");
       showToast(msg, "error");
     }
-  }, [showToast, setStatus]);
+  }, [showToast, setStatus, background]);
 
-  const handleExportPng = useCallback(async () => {
+  const handleExportPng = useCallback(async (transparent = false) => {
     try {
-      await exportRaster(previewRef.current, "png");
+      await exportRaster(previewRef.current, "png", transparent ? null : background);
       showToast("PNG exported successfully.", "success");
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
       setStatus(msg, "error");
       showToast(msg, "error");
     }
-  }, [showToast, setStatus]);
+  }, [showToast, setStatus, background]);
 
   const handleExportJpeg = useCallback(async () => {
     try {
-      await exportRaster(previewRef.current, "jpeg");
+      await exportRaster(previewRef.current, "jpeg", background);
       showToast("JPEG exported successfully.", "success");
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
       setStatus(msg, "error");
       showToast(msg, "error");
     }
-  }, [showToast, setStatus]);
+  }, [showToast, setStatus, background]);
 
   const handleExportLibrary = useCallback(() => {
     try {
@@ -352,7 +378,7 @@ export default function App() {
 
   const handleApplyThemePreset = useCallback(
     (preset) => {
-      setSettings((prev) => ({ ...prev, ...preset.settings }));
+      setSettings((prev) => ({ ...prev, ...preset.settings, backgroundMode: "custom" }));
       showToast(`Applied the ${preset.title} theme preset.`, "success");
       setStatus(`Applied the ${preset.title} theme preset.`, "success");
     },
@@ -472,6 +498,8 @@ export default function App() {
           onSelectPreset={(preset) => handleSetSource(preset.source, true)}
           onResetDemo={handleResetDemo}
           onCopySource={handleCopySource}
+          onImportSource={handleImportSource}
+          onDownloadSource={handleDownloadSource}
         />
 
         <PreviewPanel

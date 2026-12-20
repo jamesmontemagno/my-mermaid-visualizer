@@ -103,7 +103,17 @@ export function loadState(defaultSettings) {
     source: typeof savedDraft === "string" && savedDraft.trim() ? savedDraft : null,
     history: normalizeHistoryEntries(savedHistory),
     savedDiagrams: normalizeSavedDiagrams(savedDiagrams),
-    settings: { ...defaultSettings, ...savedSettings },
+    settings: mergeSettings(defaultSettings, savedSettings),
+  };
+}
+
+export function mergeSettings(defaults, saved) {
+  const legacyBackground = saved && !saved.backgroundMode &&
+    typeof saved.backgroundColor === "string";
+  return {
+    ...defaults,
+    ...saved,
+    ...(legacyBackground ? { backgroundMode: "custom" } : {}),
   };
 }
 
@@ -132,6 +142,13 @@ export function firstMeaningfulLine(source) {
       .split("\n")
       .map((line) => line.trim())
       .find(Boolean) ?? "Untitled diagram"
+  );
+}
+
+export function filterSavedDiagrams(diagrams, query) {
+  const search = query.trim().toLowerCase();
+  return diagrams.filter((diagram) =>
+    `${diagram.name}\n${diagram.source}`.toLowerCase().includes(search),
   );
 }
 

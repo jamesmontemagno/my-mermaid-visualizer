@@ -29,11 +29,12 @@ export default function PreviewPanel({
   }, [exportOpen]);
 
   return (
-    <section className="panel preview-panel">
+    <section className="panel preview-panel" id="preview">
       <div className="panel-header">
         <div>
+          <p className="panel-kicker">02 / PREVIEW</p>
           <h2>Live preview</h2>
-          <p>Rendered SVG appears here, along with any syntax errors.</p>
+          <p>Your diagram, rendered as you type.</p>
         </div>
         <div className="preview-toolbar">
           <button
@@ -84,16 +85,30 @@ export default function PreviewPanel({
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => { onExportSvg(); setExportOpen(false); }}
+                  onClick={() => { onExportSvg(false); setExportOpen(false); }}
                 >
                   SVG
                 </button>
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => { onExportPng(); setExportOpen(false); }}
+                  onClick={() => { onExportPng(false); setExportOpen(false); }}
                 >
                   PNG
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { onExportSvg(true); setExportOpen(false); }}
+                >
+                  SVG (transparent)
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { onExportPng(true); setExportOpen(false); }}
+                >
+                  PNG (transparent)
                 </button>
                 <button
                   type="button"

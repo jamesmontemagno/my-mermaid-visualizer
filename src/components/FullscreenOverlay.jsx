@@ -40,14 +40,14 @@ export default function FullscreenOverlay({
           <button
             className="button secondary compact-button"
             type="button"
-            onClick={onExportSvg}
+            onClick={() => onExportSvg(false)}
           >
             SVG
           </button>
           <button
             className="button secondary compact-button"
             type="button"
-            onClick={onExportPng}
+            onClick={() => onExportPng(false)}
           >
             PNG
           </button>
