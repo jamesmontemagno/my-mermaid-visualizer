@@ -29,11 +29,12 @@ export default function PreviewPanel({
   }, [exportOpen]);
 
   return (
-    <section className="panel preview-panel">
+    <section className="panel preview-panel" id="preview">
       <div className="panel-header">
         <div>
+          <p className="panel-kicker">02 / PREVIEW</p>
           <h2>Live preview</h2>
-          <p>Rendered SVG appears here, along with any syntax errors.</p>
+          <p>Your diagram, rendered as you type.</p>
         </div>
         <div className="preview-toolbar">
           <button

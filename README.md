@@ -14,6 +14,7 @@ A compact, ad-free [Mermaid](https://mermaid.js.org/) diagram editor with live p
 - **Diagram presets** — built-in examples to get started quickly (flowcharts, sequence diagrams, Gantt charts, and more)
 - **Local history** — your last 10 diagrams are saved in browser storage so you never lose work
 - **Named diagram library** — save, load, and delete up to 25 named diagrams, with import/export to JSON
+- **Source files** — open and download Mermaid `.mmd` files, and search your saved diagrams by name or source
 - **Theme & settings** — choose from multiple Mermaid themes and customize background color, font, and more
 - **Export** — download your diagram as **SVG**, **PNG**, or **JPEG** with one click
 - **Fullscreen mode** — view and zoom your diagram without distractions

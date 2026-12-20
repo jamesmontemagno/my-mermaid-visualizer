@@ -145,6 +145,13 @@ export function firstMeaningfulLine(source) {
   );
 }
 
+export function filterSavedDiagrams(diagrams, query) {
+  const search = query.trim().toLowerCase();
+  return diagrams.filter((diagram) =>
+    `${diagram.name}\n${diagram.source}`.toLowerCase().includes(search),
+  );
+}
+
 export function formatSavedAt(savedAt) {
   const date = new Date(savedAt);
   if (Number.isNaN(date.getTime())) return "Saved locally";

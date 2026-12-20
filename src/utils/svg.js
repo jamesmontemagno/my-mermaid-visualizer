@@ -102,6 +102,10 @@ function downloadBlob(blob, filename) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+export function exportSource(source) {
+  downloadBlob(new Blob([source], { type: "text/plain;charset=utf-8" }), "mermaid-diagram.mmd");
+}
+
 export async function exportSvg(previewElement, background = null) {
   const svg = previewElement.querySelector("svg");
   if (!svg) {

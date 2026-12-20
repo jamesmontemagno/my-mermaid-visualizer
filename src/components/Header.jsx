@@ -31,21 +31,17 @@ export default function Header({
             </svg>
           </div>
           <div>
-            <p className="eyebrow">Mermaid Studio</p>
-            <h1>Design Mermaid diagrams live.</h1>
+            <p className="eyebrow">The diagramming workspace</p>
+            <h1>Mermaid Studio<span className="brand-dot">.</span></h1>
           </div>
         </div>
 
         <p className="lede hero-lede">
-          Local-first Mermaid editing with instant preview, saved history,
-          presets, theme controls, and export-ready diagrams.
+          From first idea to finished diagram.
         </p>
 
         <div className="hero-meta" aria-label="Product highlights">
-          <span className="meta-pill">Live errors</span>
-          <span className="meta-pill">Local history</span>
-          <span className="meta-pill">Theme controls</span>
-          <span className="meta-pill">SVG / PNG / JPEG</span>
+          <span className="meta-pill"><span aria-hidden="true">●</span> Your workspace is local</span>
         </div>
       </div>
 

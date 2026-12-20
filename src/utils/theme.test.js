@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { defaultSettings, themePresets } from "../data/themes.js";
 import { buildThemeVariables, contrastRatio, diagramBackground, textColorFor } from "./color.js";
-import { mergeSettings } from "./storage.js";
+import { filterSavedDiagrams, mergeSettings } from "./storage.js";
 
 test("background modes follow the editor only when requested", () => {
   const settings = { ...defaultSettings, backgroundColor: "#123456" };
@@ -42,4 +42,16 @@ test("built-in palettes meet text and graphics contrast targets", () => {
       assert.ok(contrastRatio(a, b) >= minimum, `${preset.id}: ${a} / ${b}`);
     }
   }
+});
+
+test("library search matches names and source without changing the saved list", () => {
+  const diagrams = [
+    { name: "Architecture", source: "flowchart TD\n  A --> B" },
+    { name: "Login", source: "sequenceDiagram\n  Alice->>Bob: Hello" },
+  ];
+  assert.deepEqual(filterSavedDiagrams(diagrams, " ARCH "), [diagrams[0]]);
+  assert.deepEqual(filterSavedDiagrams(diagrams, "alice"), [diagrams[1]]);
+  assert.deepEqual(filterSavedDiagrams(diagrams, "missing"), []);
+  assert.deepEqual(filterSavedDiagrams(diagrams, "  "), diagrams);
+  assert.equal(diagrams.length, 2);
 });

@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { firstMeaningfulLine, formatSavedAt } from "../utils/storage.js";
+import { useRef, useState } from "react";
+import { filterSavedDiagrams, firstMeaningfulLine, formatSavedAt } from "../utils/storage.js";
 
 export default function SavedDiagrams({
   diagrams,
@@ -9,14 +9,17 @@ export default function SavedDiagrams({
   onImportLibrary,
 }) {
   const fileInputRef = useRef(null);
+  const [query, setQuery] = useState("");
+  const filtered = filterSavedDiagrams(diagrams, query);
 
   return (
     <section className="panel controls-panel">
       <div className="panel-header">
         <div>
+          <p className="panel-kicker">03 / YOUR COLLECTION</p>
           <h2>Saved diagrams library</h2>
           <p>
-            Keep named diagrams you want to revisit, reload, or clean up later.
+            Pick up right where you left off. Saved on this device.
           </p>
         </div>
         <div className="library-actions">
@@ -52,14 +55,27 @@ export default function SavedDiagrams({
         </div>
       </div>
 
+      {diagrams.length > 0 && (
+        <label className="field library-search">
+          <span>Search your library</span>
+          <input
+            type="text"
+            placeholder="Search by name or source"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+      )}
       <div className="saved-diagrams-list" aria-live="polite">
         {diagrams.length === 0 ? (
           <p className="empty-library">
             No named diagrams yet. Save one with a custom name to build your
             personal diagram library.
           </p>
+        ) : filtered.length === 0 ? (
+          <p className="empty-library">No diagrams match your search.</p>
         ) : (
-          diagrams.map((diagram) => (
+          filtered.map((diagram) => (
             <article key={diagram.id} className="saved-diagram-card">
               <div className="saved-diagram-head">
                 <div>

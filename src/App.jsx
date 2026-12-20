@@ -7,6 +7,7 @@ import {
   exportSvg,
   exportRaster,
   exportLibraryJson,
+  exportSource,
 } from "./utils/svg.js";
 import {
   loadState,
@@ -263,6 +264,28 @@ export default function App() {
     }
   }, [source, showToast, setStatus]);
 
+  const handleImportSource = useCallback(async (file) => {
+    try {
+      if (file.size > 1024 * 1024) throw new Error("Source files must be 1 MB or smaller.");
+      const text = await file.text();
+      if (!text.trim()) throw new Error("The selected source file is empty.");
+      if (!window.confirm("Replace the current diagram source with this file?")) return;
+      handleSetSource(text, true);
+      setDiagramName("");
+      setStatus("Opened Mermaid source.", "success");
+      showToast("Opened Mermaid source.", "success");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setStatus(message, "error");
+      showToast(message, "error");
+    }
+  }, [handleSetSource, setStatus, showToast]);
+
+  const handleDownloadSource = useCallback(() => {
+    exportSource(source);
+    showToast("Mermaid source downloaded.", "success");
+  }, [source, showToast]);
+
   const handleExportSvg = useCallback(async (transparent = false) => {
     try {
       await exportSvg(previewRef.current, transparent ? null : background);
@@ -475,6 +498,8 @@ export default function App() {
           onSelectPreset={(preset) => handleSetSource(preset.source, true)}
           onResetDemo={handleResetDemo}
           onCopySource={handleCopySource}
+          onImportSource={handleImportSource}
+          onDownloadSource={handleDownloadSource}
         />
 
         <PreviewPanel
