@@ -138,5 +138,6 @@ export const defaultSettings = {
   theme: "base",
   primaryColor: "#2563eb",
   backgroundColor: "#0b1120",
+  backgroundMode: "match",
   fontSize: 16,
 };

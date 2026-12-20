@@ -84,16 +84,30 @@ export default function PreviewPanel({
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => { onExportSvg(); setExportOpen(false); }}
+                  onClick={() => { onExportSvg(false); setExportOpen(false); }}
                 >
                   SVG
                 </button>
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => { onExportPng(); setExportOpen(false); }}
+                  onClick={() => { onExportPng(false); setExportOpen(false); }}
                 >
                   PNG
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { onExportSvg(true); setExportOpen(false); }}
+                >
+                  SVG (transparent)
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { onExportPng(true); setExportOpen(false); }}
+                >
+                  PNG (transparent)
                 </button>
                 <button
                   type="button"

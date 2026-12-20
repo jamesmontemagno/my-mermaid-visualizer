@@ -20,6 +20,19 @@ A compact, ad-free [Mermaid](https://mermaid.js.org/) diagram editor with live p
 - **Keyboard shortcuts** — common actions are one key-combo away
 - **Zero server, zero ads** — entirely client-side, deployed to a custom domain
 
+### Diagram backgrounds and exports
+
+The header toggle changes the editor appearance. In **Settings → Diagram background**,
+new diagrams use **Match editor**; choose **Light**, **Dark**, or **Custom** to keep
+the canvas independent. Existing saved backgrounds and theme presets remain custom.
+The selected background is included in SVG, PNG, and JPEG exports. Choose
+**SVG (transparent)** or **PNG (transparent)** from the export menu to omit it.
+JPEG does not support transparency.
+
+The settings panel warns when the primary color and background have less than
+3:1 contrast; it does not change your chosen colors. Mermaid styles specified in
+diagram source are not checked, so check their text and graphics contrast separately.
+
 ---
 
 ## ⌨️ Keyboard Shortcuts
@@ -76,6 +89,12 @@ The production build is written to `docs/` and is what gets deployed to `mermaid
 
 ```bash
 npm run lint
+```
+
+### Focused theme tests
+
+```bash
+node --test src/utils/theme.test.js
 ```
 
 ---

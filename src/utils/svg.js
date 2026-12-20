@@ -9,7 +9,7 @@ function collectSvgStyles(svgElement) {
   return styles.join("\n");
 }
 
-export function serializeSvg(svgElement) {
+export function serializeSvg(svgElement, background = null) {
   const clone = svgElement.cloneNode(true);
 
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
@@ -51,6 +51,20 @@ export function serializeSvg(svgElement) {
     clone.insertBefore(defs, clone.firstChild);
   }
 
+  if (background) {
+    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    const viewBox = clone.getAttribute("viewBox")?.split(/[\s,]+/).map(Number);
+    rect.setAttribute("x", String(viewBox?.[0] ?? 0));
+    rect.setAttribute("y", String(viewBox?.[1] ?? 0));
+    rect.setAttribute("width", String(viewBox?.[2] ?? "100%"));
+    rect.setAttribute("height", String(viewBox?.[3] ?? "100%"));
+    rect.setAttribute("fill", background);
+    const firstGraphic = Array.from(clone.children).find(
+      (child) => child.localName !== "defs" && child.localName !== "style",
+    );
+    clone.insertBefore(rect, firstGraphic || null);
+  }
+
   return new XMLSerializer().serializeToString(clone);
 }
 
@@ -88,13 +102,13 @@ function downloadBlob(blob, filename) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export async function exportSvg(previewElement) {
+export async function exportSvg(previewElement, background = null) {
   const svg = previewElement.querySelector("svg");
   if (!svg) {
     throw new Error("Render a diagram before exporting SVG.");
   }
 
-  const svgMarkup = serializeSvg(svg);
+  const svgMarkup = serializeSvg(svg, background);
 
   const validationParser = new DOMParser();
   const validationDoc = validationParser.parseFromString(
@@ -114,7 +128,7 @@ export async function exportSvg(previewElement) {
   downloadBlob(blob, "mermaid-diagram.svg");
 }
 
-export async function exportRaster(previewElement, format) {
+export async function exportRaster(previewElement, format, background = null) {
   const svg = previewElement.querySelector("svg");
   if (!svg) {
     throw new Error(
@@ -122,7 +136,7 @@ export async function exportRaster(previewElement, format) {
     );
   }
 
-  const svgMarkup = serializeSvg(svg);
+  const svgMarkup = serializeSvg(svg, background);
   const { width, height } = readSvgDimensions(svgMarkup);
   const scale = 2;
   const canvas = document.createElement("canvas");

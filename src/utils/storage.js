@@ -103,7 +103,17 @@ export function loadState(defaultSettings) {
     source: typeof savedDraft === "string" && savedDraft.trim() ? savedDraft : null,
     history: normalizeHistoryEntries(savedHistory),
     savedDiagrams: normalizeSavedDiagrams(savedDiagrams),
-    settings: { ...defaultSettings, ...savedSettings },
+    settings: mergeSettings(defaultSettings, savedSettings),
+  };
+}
+
+export function mergeSettings(defaults, saved) {
+  const legacyBackground = saved && !saved.backgroundMode &&
+    typeof saved.backgroundColor === "string";
+  return {
+    ...defaults,
+    ...saved,
+    ...(legacyBackground ? { backgroundMode: "custom" } : {}),
   };
 }
 

@@ -1,4 +1,4 @@
-import { adjustColor } from "../utils/color.js";
+import { adjustColor, contrastRatio, diagramBackground } from "../utils/color.js";
 
 export default function SettingsDrawer({
   settings,
@@ -8,6 +8,7 @@ export default function SettingsDrawer({
   onSettingsChange,
 }) {
   const isPresetActive = (preset) =>
+    settings.backgroundMode === "custom" &&
     settings.theme === preset.settings.theme &&
     settings.primaryColor.toLowerCase() ===
       preset.settings.primaryColor.toLowerCase() &&
@@ -92,7 +93,7 @@ export default function SettingsDrawer({
         <div className="control-card-header">
           <div>
             <h3>Manual style controls</h3>
-            <p>Control Mermaid theme mode, color palette, and typography.</p>
+            <p>Editor appearance is separate from the diagram background and palette.</p>
           </div>
         </div>
 
@@ -123,7 +124,20 @@ export default function SettingsDrawer({
           </label>
 
           <label className="field">
-            <span>Background</span>
+            <span>Diagram background</span>
+            <select
+              value={settings.backgroundMode}
+              onChange={(e) => onSettingsChange("backgroundMode", e.target.value)}
+            >
+              <option value="match">Match editor</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+
+          {settings.backgroundMode === "custom" && <label className="field">
+            <span>Custom background color</span>
             <input
               type="color"
               value={settings.backgroundColor}
@@ -131,7 +145,7 @@ export default function SettingsDrawer({
                 onSettingsChange("backgroundColor", e.target.value)
               }
             />
-          </label>
+          </label>}
 
           <label className="field">
             <span>Font size</span>
@@ -146,6 +160,10 @@ export default function SettingsDrawer({
             />
           </label>
         </div>
+        {contrastRatio(settings.primaryColor, diagramBackground(settings)) < 3 && (
+          <p role="status">The primary color and diagram background have less than 3:1 contrast. Essential shapes may be hard to distinguish; adjust the colors if needed.</p>
+        )}
+        <p>Custom Mermaid styles are not checked for contrast.</p>
       </section>
     </aside>
   );
