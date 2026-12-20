@@ -543,6 +543,14 @@ input[type="color"] {
   color: #fca5a5;
 }
 
+html[data-theme="light"] .status.success {
+  color: #047857;
+}
+
+html[data-theme="light"] .status.error {
+  color: #b91c1c;
+}
+
 .controls-panel {
   margin-bottom: 8px;
 }
